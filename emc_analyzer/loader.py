@@ -75,6 +75,8 @@ def load_files(paths, progress=None):
         for measurement in result.measurements:
             measurement.file_name = os.path.basename(path)
             measurement.file_path = os.path.abspath(path)
+        for chapter in result.chapters:
+            chapter.file_path = os.path.abspath(path)
         report.measurements.extend(result.measurements)
         report.chapters.extend(result.chapters)
         report.warnings.extend(result.warnings)

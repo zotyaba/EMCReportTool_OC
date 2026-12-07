@@ -689,6 +689,8 @@ def parse_docx(path, progress=None):
                 report(0.2 + 0.7 * (i / total),
                        "Feldolgozás: %d/%d blokk" % (i + 1, total))
         result.chapters = _immunity_chapters(blocks, measurement_blocks)
+        for chapter in result.chapters:
+            chapter.file_path = path
         report(1.0, "Kész: %d mérés" % len(result.measurements))
     finally:
         zf.close()

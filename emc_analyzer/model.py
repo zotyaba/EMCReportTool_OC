@@ -127,6 +127,7 @@ class ChapterResult:
     verdict: str = ""       # PASS / FAIL
     items: List[ChapterItem] = field(default_factory=list)
     text: str = ""
+    file_path: str = ""
 
     def failed_items(self):
         # type: () -> List[ChapterItem]
@@ -281,7 +282,11 @@ def fmt_signed(value, decimals=1):
     # type: (float, int) -> str
     if value is None:
         return ""
-    txt = fmt_num(value, decimals)
+    if abs(value) < 10 ** (-(decimals + 2)):
+        value = 0.0
+    txt = ("%." + str(decimals) + "f") % value
+    if txt.startswith("-0") and float(txt) == 0:
+        txt = txt[1:]
     if value > 0 and not txt.startswith("+"):
         txt = "+" + txt
     return txt

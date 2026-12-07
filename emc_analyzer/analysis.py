@@ -101,17 +101,18 @@ def cascading_counts(measurements, selected, field, use_ambient=False):
 
 def available_filter_fields(measurements):
     # type: (Iterable[object]) -> List[str]
+    excluded = {"Step size", "Limit detector", "Limit-detektor"}
     present = set()
     for m in measurements:
         for key in m.params:
-            if key in ("Adat-ellenőrzés", "Chapter"):
+            if key not in excluded:
                 present.add(key)
     fields = []
     for field in DEFAULT_FILTER_FIELDS:
         if field in present or field in ("Date", "File"):
             fields.append(field)
     for key in sorted(present):
-        if key not in fields and not key.startswith("_"):
+        if key not in fields and not key.startswith("_") and key not in excluded:
             fields.append(key)
     return fields
 
@@ -259,6 +260,7 @@ def ranking(measurements, dimensions):
             "measurements": set(),
             "bands": {},
             "fail_bands": 0,
+            "worst_record": None,
         })
         entry["measurements"].add(id(m))
         for band in m.bands:
@@ -267,6 +269,9 @@ def ranking(measurements, dimensions):
                 continue
             bkey = (m.test_name, band.name)
             entry["bands"][bkey] = max(dev, entry["bands"].get(bkey, dev))
+            current = entry["worst_record"]
+            if current is None or dev > current[3]:
+                entry["worst_record"] = (m, band, det, dev)
     rows = []
     for key, entry in groups.items():
         values = list(entry["bands"].values())
@@ -274,6 +279,7 @@ def ranking(measurements, dimensions):
         avg = (sum(values) / float(len(values))) if values else None
         fail_count = sum(1 for v in values if v > 0)
         coverage_bands = len(entry["bands"])
+        record = entry["worst_record"]
         row = {
             "key": key,
             "values": list(key),
@@ -285,6 +291,9 @@ def ranking(measurements, dimensions):
             "coverage": (coverage_bands / float(total_bands)) if total_bands else 0.0,
             "coverage_meas": (len(entry["measurements"]) / float(total_meas))
             if total_meas else 0.0,
+            "worst_measurement": record[0] if record else None,
+            "worst_band": record[1].name if record else "",
+            "worst_det": record[2] if record else "",
         }
         for i, dim in enumerate(dimensions):
             row[dim] = key[i]
