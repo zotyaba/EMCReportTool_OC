@@ -128,17 +128,18 @@ class TableCanvas(ttk.Frame):
                                              lambda _e: self.canvas.configure(cursor=""))
                         ty += line_h
                         continue
-                    for line_text in wrap_text(text, chars):
+                    wrapped = wrap_text(text, chars)
+                    last_line = len(wrapped) - 1
+                    for line_index, line_text in enumerate(wrapped):
                         prefix = line_text
-                        if ref:
+                        if ref and line_index == last_line:
                             prefix = line_text + " "
                         self.canvas.create_text(x0 + 4, ty, anchor="nw", text=prefix,
                                                 fill=color, font=font)
-                        if ref:
+                        if ref and line_index == last_line:
                             tag = "ref%d" % self._ref_seq
                             self._ref_seq += 1
-                            rx = x0 + 4 + self.font.measure(prefix if not (is_header or item.get("bold"))
-                                                           else prefix)
+                            rx = x0 + 4 + font.measure(prefix)
                             self.canvas.create_text(rx, ty, anchor="nw", text="[%s]" % ref,
                                                     fill="#0563C1", font=font, tags=(tag,))
                             self.canvas.tag_bind(tag, "<Button-1>",

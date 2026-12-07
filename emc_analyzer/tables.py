@@ -7,7 +7,9 @@ from itertools import product
 from typing import Dict, Iterable, List, Optional, Sequence
 
 from . import analysis, paramparse
-from .model import fmt_num, fmt_signed
+from .model import fmt_signed
+from .immunitytext import immunity_label, immunity_ranges
+from .rawtable import measurements_table
 from .table_model import (FAIL_COLOR, MISSING_COLOR, PASS_COLOR, TBD_COLOR,
                           Cell, Table, cell, line, text_cell)
 
@@ -122,36 +124,6 @@ def _range_text(measurements):
             values.append(value)
     return ", ".join(values[:3])
 
-
-def immunity_label(item):
-    # type: (object) -> str
-    """Immunitás megjegyzés: csak konfiguráció és moduláció."""
-    parts = []
-    if getattr(item, "config", ""):
-        parts.append(item.config)
-    if getattr(item, "modulation", ""):
-        parts.append(item.modulation)
-    return " / ".join(parts)
-
-
-def _immunity_ranges(chapter):
-    # type: (object) -> List[str]
-    found = []
-    texts = [chapter.title]
-    for item in chapter.items:
-        texts.append(item.title)
-        texts.append(item.text or "")
-    for text in texts:
-        for match in paramparse._FREQ_RE.finditer(text or ""):
-            _lo, _hi, disp = paramparse.parse_freq_range(match.group(0))
-            if disp and disp not in found:
-                found.append(disp)
-    return found
-
-
-# ---------------------------------------------------------------------------
-# Result Summary
-# ---------------------------------------------------------------------------
 
 def build_summary(measurements, opts=None):
     # type: (Iterable[object], Optional[SummaryOpts]) -> List[Table]
@@ -446,7 +418,7 @@ def _complete_row(row, opts, dims):
 
     test_lines = [line(row["test"], bold=True)]
     if row.get("immunity") is not None:
-        ranges = _immunity_ranges(row["immunity"])
+        ranges = immunity_ranges(row["immunity"])
         if ranges:
             test_lines.append(line(", ".join(ranges)))
         if opts.show_n:
@@ -511,35 +483,3 @@ def _complete_row(row, opts, dims):
 # ---------------------------------------------------------------------------
 # Nyers adatok
 # ---------------------------------------------------------------------------
-
-RAW_COLUMNS = [
-    "Heading", "Test", "Date", "DUT mode", "HW config", "Test config", "Port",
-    "Polarization", "RBW", "Frequency range", "Band", "Detector", "Dev (dB)",
-    "Verdict", "Adat-ellenőrzés", "File", "Folder name",
-]
-
-
-def measurements_table(measurements):
-    # type: (Iterable[object]) -> Table
-    header = [cell(name, bold=True) for name in RAW_COLUMNS]
-    body = []
-    for m in measurements:
-        for band in m.bands:
-            for det, dev in band.per_detector.items():
-                values = [
-                    m.heading_no, m.test_name, m.date_text,
-                    m.params.get("DUT mode", ""), m.params.get("HW config", ""),
-                    m.params.get("Test config", ""), m.params.get("Port", ""),
-                    m.params.get("Polarization", ""), m.params.get("RBW", ""),
-                    m.params.get("Frequency range", ""), band.name, det,
-                ]
-                row = [cell(v) for v in values]
-                color = FAIL_COLOR if dev > 1e-9 else PASS_COLOR
-                row.append(Cell(lines=[line("%s" % fmt_num(dev, 2), color)],
-                                number=dev, align="right"))
-                row.append(cell(band.verdict, color))
-                row.append(cell(m.params.get("Adat-ellenőrzés", "OK")))
-                row.append(cell(m.file_name))
-                row.append(cell(m.folder_name))
-                body.append(row)
-    return Table(header_rows=[header], body_rows=body, title="Nyers mérési adatok")

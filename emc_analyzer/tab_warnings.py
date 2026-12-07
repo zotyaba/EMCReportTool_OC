@@ -56,7 +56,7 @@ class WarningsTab(ttk.Frame):
     def refresh(self):
         wanted = self.weight_var.get()
         rows = []
-        for m in self.app.enabled_measurements:
+        for m in self.app.active_measurements:
             if wanted != "Mind" and wanted not in ("erős", "gyenge"):
                 wanted = "Mind"
             for issue in m.issues:

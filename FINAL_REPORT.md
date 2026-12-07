@@ -108,9 +108,9 @@ python -m emc_analyzer
 - **Windowson kívül** a vágólap-kép és az EMF/WMF konvertálás nem elérhető.
 - A **nagyon nagy Word-táblázat** beillesztése lassú lehet; a program 1500
   cella felett figyelmeztet.
-- A **GUI** 543 soros; a `tables.py` 545 soros – a ~500 soros irányelvhez
-  közel, de nem lépte túl jelentősen. A nagyobb modulok (parser, paramparse)
-  szét vannak bontva.
+- A **GUI** és a táblázat-motor moduljai szét vannak bontva; minden
+  forrásfájl 500 sor alatt van. A nagyobb modulok (parser, paramparse)
+  tovább bontva (`docx_tables`, `configparse`, `immunitytext`).
 - A **valós .docx minták** hiányában a heading/Folder name eltérések
   kezelése a dokumentált szabályokon és a szintetikus teszteken alapul.
 - **Python 3.8** értelmező nincs a gépen; a kompatibilitás AST-ellenőrzéssel

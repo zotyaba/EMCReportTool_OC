@@ -53,3 +53,36 @@ def is_summary_title(text):
     low = (text or "").lower()
     return any(k in low for k in ("summary", "overview", "tartalom", "table of contents",
                                   "összefoglal", "osszefoglal"))
+
+
+def immunity_label(item):
+    # type: (object) -> str
+    """Immunitás megjegyzés: csak konfiguráció és moduláció."""
+    parts = []
+    if getattr(item, "config", ""):
+        parts.append(item.config)
+    if getattr(item, "modulation", ""):
+        parts.append(item.modulation)
+    return " / ".join(parts)
+
+
+def immunity_ranges(chapter):
+    # type: (object) -> List[str]
+    from . import paramparse
+    found = []
+    texts = [chapter.title]
+    for item in chapter.items:
+        texts.append(item.title)
+        texts.append(item.text or "")
+    for text in texts:
+        for match in paramparse._FREQ_RE.finditer(text or ""):
+            _lo, _hi, disp = paramparse.parse_freq_range(match.group(0))
+            if disp and disp not in found:
+                found.append(disp)
+    return found
+
+
+# ---------------------------------------------------------------------------
+# Result Summary
+# ---------------------------------------------------------------------------
+

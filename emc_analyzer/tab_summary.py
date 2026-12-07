@@ -101,6 +101,10 @@ class SummaryTab(ttk.Frame, TableOutputMixin):
             self._dim_values = values
             rows_sel = self.rows_list.get_selected()
             cols_sel = self.cols_list.get_selected()
+            if not rows_sel and "HW config" in values:
+                rows_sel = ["HW config"]
+            if not cols_sel and "Band" in values:
+                cols_sel = ["Band"]
             self.rows_list.set_values(values, rows_sel)
             self.cols_list.set_values(values, cols_sel)
         tests = ["All test"] + sorted(set(m.test_name for m in self.app.active_measurements))
