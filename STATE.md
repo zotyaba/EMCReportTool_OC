@@ -23,6 +23,15 @@
 - FINAL_REPORT.md, README_HU.md, docs/SPEC.md, CHANGELOG.md kész.
 - Nyitott blokk nincs; a kézi Windows-tesztek listája a FINAL_REPORT-ban.
 
+## Publikálás
+
+- GitHub repó: https://github.com/zotyaba/EMCReportTool_OC (public, master)
+- Release: https://github.com/zotyaba/EMCReportTool_OC/releases/tag/v1.0.0
+- Teljes dist zip:
+  https://github.com/zotyaba/EMCReportTool_OC/releases/download/v1.0.0/EMCReportTool_OC_dist.zip
+- Program zip:
+  https://github.com/zotyaba/EMCReportTool_OC/releases/download/v1.0.0/emc_analyzer.zip
+
 ## Következő lépés
 
 - Átadás a felhasználónak; opcionális valós mintás finomítás.
