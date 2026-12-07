@@ -27,6 +27,8 @@ def main():
     if app.filtered_measurements:
         app.show_measurement(app.filtered_measurements[0])
     app.update()
+    selected_key = (app.current_measurement.mkey
+                    if app.current_measurement is not None else None)
     for index in range(len(app.notebook.tabs())):
         app.notebook.select(index)
         app.update()
@@ -60,8 +62,13 @@ def main():
     app.worst_tab.generate()
     app.best_tab.generate()
     app.update()
+    app._refresh_key = selected_key
     app.load_paths([sample], synchronous=True, preserve=True)
     app.update()
+    if selected_key is not None and app.current_measurement is not None:
+        assert app.current_measurement.mkey == selected_key, (
+            "A kijelölés nem maradt meg F5 után: %r != %r"
+            % (app.current_measurement.mkey, selected_key))
     app.destroy()
     print("OK")
     return 0
