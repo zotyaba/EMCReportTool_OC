@@ -1,0 +1,11 @@
+dist/
+__pycache__/
+*.pyc
+*.pyo
+*_konyvjelzos.docx
+samples/
+.pytest_cache/
+emc_analyzer.log
+out/
+build/
+*.egg-info/
