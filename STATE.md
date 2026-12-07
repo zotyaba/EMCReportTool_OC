@@ -16,7 +16,7 @@
 ## Jelenlegi állapot
 
 - **Kész.** 115 automatikus teszt zöld; GUI füstteszt OK; `dist/emc_analyzer.zip`
-  elkészült (45 fájl), kicsomagolva importálható és a `--help` fut.
+  elkészült (48 fájl), kicsomagolva importálható és a `--help` fut.
 - `python -m py_compile` / `compileall` minden fájlra hibátlan.
 - Python 3.8 AST-ellenőrzés tiszta; külső csomag nincs.
 - Teljesítmény: 120 méréses minta ~0,2 s.
