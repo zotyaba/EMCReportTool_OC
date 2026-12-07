@@ -60,6 +60,7 @@ class ConfigTests(unittest.TestCase):
 
     def test_normalize_test_config(self):
         self.assertEqual(paramparse.normalize_test_config("VEH_conn"), "VEH_Conn")
+        self.assertEqual(paramparse.normalize_test_config("VehiConn"), "VEH_Conn")
         self.assertEqual(paramparse.normalize_test_config("side_b"), "side_B")
         self.assertEqual(paramparse.normalize_test_config("BAT-_A"), "BAT-_A")
 

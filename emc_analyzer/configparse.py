@@ -12,7 +12,7 @@ _CFG_RE = re.compile(
     r"side[_\- ]?[a-z]|"
     r"common|"
     r"50\s*mm|"
-    r"veh[_\- ]?conn|"
+    r"veh(?:i)?[_\- ]?conn|"
     r"can|"
     r"ac|dc|"
     r"lin|lisn|amn|"
@@ -33,6 +33,7 @@ _CFG_CANON = {
     "50mm": "50mm",
     "veh_conn": "VEH_Conn",
     "vehconn": "VEH_Conn",
+    "vehiconn": "VEH_Conn",
     "can": "CAN",
     "ac": "AC",
     "dc": "DC",

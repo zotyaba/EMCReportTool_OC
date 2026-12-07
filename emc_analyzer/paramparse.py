@@ -417,7 +417,7 @@ def parse_folder(name):
     cfg_tokens = []
     for match in re.finditer(
             r"(?<![A-Za-z0-9])(All_harness|BAT[-_]+[A-Za-z0-9]+|BAT[A-Za-z0-9]+|side_[A-Za-z]|"
-            r"Common|IGN|VEH_Conn|CAN|AC|DC|STBY|Standby)(?![A-Za-z0-9])", clean, re.I):
+            r"Common|IGN|VEH_Conn|VehiConn|CAN|AC|DC|STBY|Standby)(?![A-Za-z0-9])", clean, re.I):
         canon = normalize_test_config(match.group(1))
         if canon not in cfg_tokens:
             cfg_tokens.append(canon)

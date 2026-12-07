@@ -244,7 +244,7 @@ def _example2(b):
 def _example3(b):
     b.heading("CP, 0.15 \u2013 30 MHz, Common, side_B, 50mm, [QP]", 2, ["_Ref9003"])
     b.para("Folder name: 260826_1544_SBBP_CP_FFT_R12_PROEJCT_D2_0.15-30MHz_9kHz_"
-           "QPAV_Common_50mm_side_B_Mode1_Original")
+           "QPAV_Common_50mm_side_B_Mode1_OriChk")
     b.kv_table(["Probe", "Probe position", "Harness", "Receiver"],
                ["EZ17", "50mm", "side_B", "ESRP"])
     b.kv_table(["Frequency", "Bandwidth", "Step size", "Measuring time"],
@@ -302,7 +302,7 @@ def _example4(b):
 def _example5(b):
     b.heading("AN, 30 \u2013 120 MHz, BAT-_A \u2013 SbW PROEJCT B0, M3, HWA", 2)
     b.para("Folder name: 261014_1150_SBBP_AN_FFT_SbW_PROJECT_B0_30-120MHz_PKAV_"
-           "BAT-_A_M3_5A_HWA")
+           "BAT_A_VehiConn_M3_5A_HWA")
     b.kv_table(["Artificial Network", "Connector", "Preamplifier", "Receiver",
                 "Attenuation"], ["NNMB-8124", "BAT-_A", "-", "ESRP", "0 dB"])
     b.table([[{"text": "Setup details", "span": 2}], ["Cable", "5 m"]], header=True)
