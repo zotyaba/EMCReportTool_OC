@@ -5,9 +5,9 @@ from __future__ import annotations
 import csv
 import html
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, List, Optional, Sequence
+from typing import Dict, List, Optional
 
-from .model import fmt_signed, fmt_num
+from .model import fmt_signed
 
 PASS_COLOR = "#00B050"
 FAIL_COLOR = "#E00000"
@@ -162,11 +162,14 @@ def _line_html(item):
     text = html.escape(item.get("text", ""))
     ref = item.get("ref", "")
     anchor = item.get("anchor", "")
-    if ref and item.get("whole_link") and anchor:
-        return '<a class="r" href="#%s">%s</a>' % (html.escape(anchor), text)
+    if ref and item.get("whole_link"):
+        if anchor:
+            return '<a class="r" href="#%s">%s</a>' % (html.escape(anchor), text)
+        return text
     if ref:
         if anchor:
-            text += ' <a class="r" href="#%s">[%s]</a>' % (html.escape(anchor), html.escape(ref))
+            text += ' [<a class="r" href="#%s">%s</a>]' % (
+                html.escape(anchor), html.escape(ref))
         else:
             text += " [%s]" % html.escape(ref)
     return text

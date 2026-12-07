@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from . import analysis
-from .theme import BG, BLUE, BLUE_LIGHT, FONT_BOLD, MISSING, PANEL
+from .theme import BG, BLUE, BLUE_LIGHT, FONT_BOLD
 from .widgets import FilterList, ScrollableFrame
 
 

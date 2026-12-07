@@ -8,7 +8,6 @@ from tkinter import filedialog, messagebox, ttk
 
 from . import clipboard, export, raster
 from .table_model import render_html
-from .theme import FAIL, PASS
 
 
 class TableOutputMixin(object):

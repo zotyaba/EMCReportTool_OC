@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from . import imgconv
-from .theme import BG, GRID, MISSING, PANEL
+from .theme import GRID, MISSING, PANEL
 
 
 class ImageViewer(ttk.Frame):

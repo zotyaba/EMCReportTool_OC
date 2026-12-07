@@ -10,18 +10,19 @@
 - [x] F5 – GUI haladó: Worst/Best, Summary, Complete, Rangsor, Figyelmeztetések, DataGrid, export
 - [x] F6 – Windows-integráció: clipboard, imgconv, bookmarks, splash, run.bat
 - [x] F7 – Immunitás-heurisztika és nem emissziós adatok
-- [ ] F8 – Átadás: zip, README_HU, SPEC, CHANGELOG
-- [ ] F9 – Keményítő kör
+- [x] F8 – Átadás: zip, README_HU, SPEC, CHANGELOG
+- [x] F9 – Keményítő kör
 
 ## Jelenlegi állapot
 
-- 114 automatikus teszt zöld (parser, analysis, tables, xlsx, raster,
-  clipboard offsets, bookmarks, imgconv, immunitás, hibatűrés, GUI smoke,
-  Python 3.8 AST, teljesítmény).
-- GUI füstteszt lefutott (betöltés, minden fül, summary/complete/ranking,
-  export, F5, üres riport, bezárás).
-- Következő: F8 csomagolás (README_HU kész, FINAL_REPORT, dist zip), majd F9.
+- **Kész.** 114 automatikus teszt zöld; GUI füstteszt OK; `dist/emc_analyzer.zip`
+  elkészült (45 fájl), kicsomagolva importálható és a `--help` fut.
+- `python -m py_compile` / `compileall` minden fájlra hibátlan.
+- Python 3.8 AST-ellenőrzés tiszta; külső csomag nincs.
+- Teljesítmény: 120 méréses minta ~0,2 s.
+- FINAL_REPORT.md, README_HU.md, docs/SPEC.md, CHANGELOG.md kész.
+- Nyitott blokk nincs; a kézi Windows-tesztek listája a FINAL_REPORT-ban.
 
 ## Következő lépés
 
-- `FINAL_REPORT.md`, `tools/make_zip.py`, utolsó teljes teszt, commit.
+- Átadás a felhasználónak; opcionális valós mintás finomítás.

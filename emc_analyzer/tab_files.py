@@ -5,7 +5,6 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 
-from .theme import FAIL, PASS, WARN
 from .widgets import DataGrid
 
 

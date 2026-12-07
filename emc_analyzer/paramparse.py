@@ -10,6 +10,10 @@ from datetime import datetime
 from typing import Dict, List, Optional, Set, Tuple
 
 from .model import canon_detector
+from .configparse import (hw_family, is_test_config, normalize_hw_config,
+                          normalize_test_config)
+from .immunitytext import (immunity_config, immunity_modulation,
+                           is_immunity_title, is_summary_title)
 
 # ---------------------------------------------------------------------------
 # Alap regexek
@@ -34,53 +38,6 @@ TEST_NAMES = [
 
 # Szűk minta a kábel-/mérési konfigurációra. Szándékosan NEM tartalmazza
 # a HWA/RWA hardver-neveket.
-_CFG_RE = re.compile(
-    r"^(?:"
-    r"all[_\- ]?harness|"
-    r"bat[a-z0-9_\-]*|"
-    r"ign|"
-    r"side[_\- ]?[a-z]|"
-    r"common|"
-    r"50\s*mm|"
-    r"veh[_\- ]?conn|"
-    r"can|"
-    r"ac|dc|"
-    r"lin|lisn|amn|"
-    r"gnd|pe|"
-    r"shielded|unshielded|"
-    r"harness|"
-    r"table|floor|"
-    r"dut[_\- ]?on|dut[_\- ]?off|"
-    r"stby|standby|"
-    r"acc|kl15|kl30"
-    r")$", re.IGNORECASE)
-
-_CFG_CANON = {
-    "all_harness": "All_harness",
-    "allharness": "All_harness",
-    "ign": "IGN",
-    "common": "Common",
-    "50mm": "50mm",
-    "veh_conn": "VEH_Conn",
-    "vehconn": "VEH_Conn",
-    "can": "CAN",
-    "ac": "AC",
-    "dc": "DC",
-    "stby": "STBY",
-    "standby": "STBY",
-    "gnd": "GND",
-    "pe": "PE",
-}
-
-_MOD_KEYWORDS = re.compile(
-    r"\b(CW|AM|PM|FM|PULSE|PULSED|1\s*kHz|80\s*%|"
-    r"1\s*MHz|BCI|ALSE|ESD|ANTENNA)\b", re.IGNORECASE)
-
-_MOD_ONLY = re.compile(
-    r"\b(CW|AM|PM|FM|PULSE|PULSED|1\s*kHz|80\s*%|1\s*MHz)\b",
-    re.IGNORECASE)
-
-
 def _num(text):
     # type: (str) -> float
     return float(text.replace(",", "."))
@@ -253,61 +210,6 @@ def detectors_from_result_header(header):
 
 # ---------------------------------------------------------------------------
 # HW config / Test config
-# ---------------------------------------------------------------------------
-
-def normalize_hw_config(value):
-    # type: (str) -> str
-    """HW config egységesítése: Original / MOD_n / Tuned."""
-    if not value:
-        return ""
-    low = re.sub(r"[\s\-_]+", "", value.lower())
-    if low in ("original", "origi", "orichk", "ori", "orig", "originalchk"):
-        return "Original"
-    if "tuned" in low:
-        return "Tuned"
-    match = re.match(r"^mod(?:ification)?(\d+(?:\.\d+)?)$", low)
-    if match:
-        return "MOD_" + match.group(1)
-    return value.strip()
-
-
-def hw_family(value):
-    # type: (str) -> str
-    """HW config család: Original / Tuned / MODn."""
-    if not value:
-        return ""
-    norm = normalize_hw_config(value)
-    if norm in ("Original", "Tuned"):
-        return norm
-    if norm.startswith("MOD"):
-        return "MODn"
-    return norm
-
-
-def is_test_config(value):
-    # type: (str) -> bool
-    if not value:
-        return False
-    return bool(_CFG_RE.match(value.strip()))
-
-
-def normalize_test_config(value):
-    # type: (str) -> str
-    if not value:
-        return ""
-    low = value.strip().lower()
-    compact = re.sub(r"[\s\-]+", "_", low)
-    if compact in _CFG_CANON:
-        return _CFG_CANON[compact]
-    if compact.startswith("bat"):
-        return "BAT" + value.strip()[3:].upper().replace(" ", "_")
-    if compact.startswith("side_"):
-        return "side_" + compact[-1].upper()
-    return value.strip()
-
-
-# ---------------------------------------------------------------------------
-# Cím
 # ---------------------------------------------------------------------------
 
 def split_heading(text):
@@ -555,44 +457,3 @@ def extract_rbw_from_header(header):
         return ""
     match = _RBW_RE.search(header)
     return normalize_rbw(match.group(0)) if match else ""
-
-
-def immunity_modulation(text):
-    # type: (str) -> str
-    """Immunitás-móduláció kinyerése (CW / AM / PM / 1 kHz / 80%)."""
-    if not text:
-        return ""
-    seen = []
-    for match in _MOD_ONLY.finditer(text):
-        value = re.sub(r"\s+", " ", match.group(1)).upper()
-        if value not in seen:
-            seen.append(value)
-    return " / ".join(seen)
-
-
-def immunity_config(text):
-    # type: (str) -> str
-    """Immunitás-konfiguráció (a móduláció és a tesztkód nélkül)."""
-    if not text:
-        return ""
-    working = re.sub(r"^\s*\d+(?:\.\d+)*\s*", "", text)
-    working = _MOD_ONLY.sub("", working)
-    parts = [p.strip(" ,;:-") for p in re.split(r"[,;]", working) if p.strip(" ,;:-")]
-    return " / ".join(parts[:3])
-
-
-def is_immunity_title(text):
-    # type: (str) -> bool
-    if not text:
-        return False
-    low = text.lower()
-    keys = ("bci", "alse", "esd", "immunity", "immunit", "ri11", "ri12",
-            "conducted immunity", "radiated immunity", "antenna")
-    return any(k in low for k in keys)
-
-
-def is_summary_title(text):
-    # type: (str) -> bool
-    low = (text or "").lower()
-    return any(k in low for k in ("summary", "overview", "tartalom", "table of contents",
-                                  "összefoglal", "osszefoglal"))

@@ -8,8 +8,7 @@ from tkinter import ttk
 from .model import fmt_signed
 from .table_model import Cell, Table, cell, line
 from .tableview import TableCanvas
-from .theme import (BG, BLUE_LIGHT, FAIL, MISSING, PANEL, PASS, WARN,
-                    color_for_status)
+from .theme import BG, FAIL, MISSING, PASS, WARN, color_for_status
 from .widgets import DataGrid
 from .imageview import ImageViewer
 

@@ -7,7 +7,6 @@ from tkinter import ttk
 
 from . import analysis
 from .model import fmt_signed
-from .theme import FAIL, PASS
 from .widgets import DataGrid, MultiSelectList
 
 
