@@ -83,10 +83,16 @@ class SummaryTests(unittest.TestCase):
     def test_detector_cell(self):
         tables = build_summary(self.ms, SummaryOpts(rows=[], cols=["HW config"],
                                                     cell_type="detector"))
-        orig = tables[0].body_rows[0][2]
-        text = orig.text()
-        self.assertIn("AV:", text)
-        self.assertIn("QP:", text)
+        table = tables[0]
+        header = [c.text() for c in table.header_rows[0]]
+        self.assertIn("Detector", header)
+        detector_rows = {}
+        for row in table.body_rows:
+            detector_rows[row[1].text()] = row
+        self.assertIn("AV", detector_rows)
+        self.assertIn("QP", detector_rows)
+        self.assertIn("4.0", detector_rows["QP"][3].text())
+        self.assertIn("2.0", detector_rows["AV"][3].text())
 
     def test_multilevel_header(self):
         ms = [mk(hw="Original", mode="Mode4"), mk(hw="MOD_8", mode="Mode2")]

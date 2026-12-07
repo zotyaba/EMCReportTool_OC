@@ -9,6 +9,7 @@ from typing import Dict, Iterable, List, Optional, Sequence
 from . import analysis, paramparse
 from .model import fmt_signed
 from .immunitytext import immunity_label, immunity_ranges
+from .summary_cells import _summary_cell, _summary_detector_cell
 from .rawtable import measurements_table
 from .table_model import (FAIL_COLOR, MISSING_COLOR, PASS_COLOR, TBD_COLOR,
                           Cell, Table, cell, line, text_cell)
@@ -157,6 +158,15 @@ def _summary_table(measurements, test, opts):
     empty_cols = bool(col_dims and not col_combos)
     if not col_combos:
         col_combos = [()]
+    detector_mode = opts.cell_type == "detector"
+    expected_dets = set()
+    for m in measurements:
+        for band in m.bands:
+            expected_dets.update(band.per_detector.keys())
+    expected_dets = sorted(expected_dets)
+    detector_values = expected_dets if detector_mode else [None]
+    if detector_mode and not detector_values:
+        detector_values = [""]
     level_count = max(1, len(col_dims))
     header_rows = []
     for level in range(level_count):
@@ -167,6 +177,8 @@ def _summary_table(measurements, test, opts):
                     row.append(cell(dim, bold=True, rowspan=level_count))
             else:
                 row.append(cell("Csoport", bold=True, rowspan=level_count))
+            if detector_mode:
+                row.append(cell("Detector", bold=True, rowspan=level_count))
         if col_dims:
             if empty_cols:
                 row.append(cell("No result", bold=True))
@@ -185,90 +197,38 @@ def _summary_table(measurements, test, opts):
         header_rows.append(row)
 
     body_rows = []
-    expected_dets = set()
-    for m in measurements:
-        for band in m.bands:
-            expected_dets.update(band.per_detector.keys())
-    expected_dets = sorted(expected_dets)
     for row_combo in row_combos:
-        row = []
-        if row_dims:
-            if row_combo:
-                for value in row_combo:
-                    row.append(cell(value))
+        for detector in detector_values:
+            row = []
+            if row_dims:
+                if row_combo:
+                    for value in row_combo:
+                        row.append(cell(value))
+                else:
+                    row.append(cell("Összes"))
             else:
                 row.append(cell("Összes"))
-        else:
-            row.append(cell("Összes"))
-        if empty_cols:
-            row.append(cell("No result", MISSING_COLOR))
-        else:
-            for col_combo in col_combos:
-                dims = row_dims + col_dims
-                combo = tuple(row_combo) + tuple(col_combo)
-                records = _records(measurements, dims, combo)
-                row.append(_summary_cell(records, opts, expected_dets))
-        body_rows.append(row)
+            if detector_mode:
+                row.append(cell(detector or "-", bold=True))
+            if empty_cols:
+                row.append(cell("No result", MISSING_COLOR))
+            else:
+                for col_combo in col_combos:
+                    dims = row_dims + col_dims
+                    combo = tuple(row_combo) + tuple(col_combo)
+                    records = _records(measurements, dims, combo)
+                    if detector_mode and detector:
+                        records = [r for r in records if r["det"] == detector]
+                    if detector_mode:
+                        row.append(_summary_detector_cell(records))
+                    else:
+                        row.append(_summary_cell(records, opts, expected_dets))
+            body_rows.append(row)
 
     title = opts.title or ("Result Summary \u2013 %s" % test)
     return Table(header_rows=header_rows, body_rows=body_rows, title=title,
                  meta={"test": test})
 
-
-def _summary_cell(records, opts, expected_dets=None):
-    # type: (List[dict], SummaryOpts, Optional[Sequence[str]]) -> Cell
-    expected_dets = list(expected_dets or [])
-    if not records:
-        return cell("No result", MISSING_COLOR)
-    worst = max(records, key=lambda r: r["dev"])
-    m = worst["measurement"]
-    ref = m.heading_no if opts.show_ref else ""
-    anchor = m.anchor
-    failed = worst["dev"] > 1e-9
-    head_ref = ""
-    if opts.head_refs == "both" or (opts.head_refs == "fail" and failed) or \
-            (opts.head_refs == "pass" and not failed):
-        head_ref = ref
-    if opts.cell_type == "number":
-        by_band = {}
-        for record in records:
-            name = record["band"].name
-            by_band[name] = max(record["dev"], by_band.get(name, record["dev"]))
-        lines = []
-        for name in sorted(by_band):
-            value = by_band[name]
-            color = FAIL_COLOR if value > 1e-9 else PASS_COLOR
-            text = fmt_signed(value) if len(by_band) > 1 else fmt_signed(value)
-            if len(by_band) > 1:
-                text = "%s: %s" % (name, text)
-            lines.append(line(text, color, False, ref, anchor))
-        number = list(by_band.values())[0] if len(by_band) == 1 else None
-        return Cell(lines=lines, number=number)
-    if opts.cell_type == "detector":
-        by_det = {}
-        for record in records:
-            det = record["det"]
-            by_det[det] = max(record["dev"], by_det.get(det, record["dev"]))
-        lines = []
-        for det in sorted(by_det):
-            value = by_det[det]
-            color = FAIL_COLOR if value > 1e-9 else PASS_COLOR
-            lines.append(line("%s: %s dB" % (det, fmt_signed(value)), color,
-                              False, ref, anchor))
-        return Cell(lines=lines)
-    result = text_cell(worst["dev"], worst["det"], worst["band"].name, ref, anchor,
-                       opts.passonly, None, head_ref)
-    present = set(record["det"] for record in records)
-    if not (opts.passonly and not failed):
-        for det in expected_dets:
-            if det not in present:
-                result.lines.append(line("No %s result" % det, MISSING_COLOR))
-    return result
-
-
-# ---------------------------------------------------------------------------
-# Complete Test Results
-# ---------------------------------------------------------------------------
 
 def _worst_record(records):
     # type: (List[dict]) -> Optional[dict]

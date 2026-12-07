@@ -150,12 +150,13 @@ készít (`*_konyvjelzos.docx`), az eredetit nem módosítja.
 emc_analyzer/
   model.py, docx_numbering.py, docx_parser.py, docx_tables.py,
   docx_immunity.py, paramparse.py, configparse.py, immunitytext.py,
-  consistency.py, analysis.py, table_model.py, tables.py, rawtable.py,
-  export.py, raster.py, raster_font.py, imgconv.py, clipboard.py,
-  bookmarks.py, loader.py, theme.py, widgets.py, tableview.py,
-  imageview.py, filterpanel.py, gui.py, gui_actions.py, gui_common.py,
-  tab_measure.py, tab_worstbest.py, tab_summary.py, tab_complete.py,
-  tab_ranking.py, tab_warnings.py, tab_files.py, splash.py
+  consistency.py, analysis.py, table_model.py, tables.py, summary_cells.py,
+  rawtable.py, export.py, raster.py, raster_font.py, imgconv.py,
+  clipboard.py, bookmarks.py, loader.py, theme.py, widgets.py,
+  tableview.py, imageview.py, filterpanel.py, gui.py, gui_actions.py,
+  gui_common.py, tab_measure.py, tab_worstbest.py, tab_summary.py,
+  tab_complete.py, tab_ranking.py, tab_warnings.py, tab_files.py,
+  splash.py
 ```
 
 A nem GUI rétegek (`model`, `docx_*`, `paramparse`, `configparse`,
