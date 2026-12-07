@@ -233,7 +233,12 @@ class DataGrid(ttk.Frame):
 
     def set_data(self, rows, columns=None):
         if columns:
-            self.set_columns(columns)
+            new_ids = [column[0] for column in columns]
+            current_ids = [column[0] for column in self.columns]
+            if new_ids != current_ids:
+                self.set_columns(columns)
+            else:
+                self.columns = list(columns)
         for item in self.tree.get_children():
             self.tree.delete(item)
         self._rows = {}

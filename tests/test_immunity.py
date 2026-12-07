@@ -54,6 +54,23 @@ class ImmunityTests(unittest.TestCase):
         result = parse_docx(path)
         self.assertEqual(result.chapters, [])
 
+    def test_chapter_with_measurement_skipped(self):
+        b = DocBuilder()
+        b.heading("Immunity", 1)
+        b.heading("AN, 30 \u2013 120 MHz, IGN, [AV]", 2)
+        b.para("Folder name: 260101_1200_SBBP_AN_FFT_P_30-120MHz_120kHz_"
+               "AV_IGN_Mode1_Original")
+        b.table([["Band/ Test No.", "Frequency range [MHz]",
+                  "120 kHz AV margin/deviation", "Result"],
+                 ["FM", "30 - 120", "-2.0 dB", "PASS"]], header=True)
+        b.heading("RI112 BCI, CW, AM", 2)
+        b.para("FAILED")
+        path = os.path.join(self.tmp, "mixed.docx")
+        b.save(path)
+        result = parse_docx(path)
+        self.assertEqual(len(result.measurements), 1)
+        self.assertEqual(result.chapters, [])
+
     def test_complete_includes_immunity(self):
         result = parse_docx(self._build(passes=False))
         table = build_complete([], result.chapters, CompleteOpts())

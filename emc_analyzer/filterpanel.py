@@ -49,7 +49,8 @@ class FilterPanel(ttk.Frame):
             fields.remove("Date")
             fields.append("Date")
         for field in fields:
-            if field not in self.lists:
+            widget = self.lists.get(field)
+            if widget is None:
                 widget = FilterList(self.inner, field, self._on_list_change,
                                     height=self.heights.get(field, 130))
                 widget.pack(fill="x", padx=3, pady=1)
@@ -62,8 +63,7 @@ class FilterPanel(ttk.Frame):
                 if value not in values:
                     counts.append((value, 0))
             counts.sort(key=lambda item: item[0].lower())
-            self.lists[field].set_values(counts, chosen,
-                                         height=self.heights.get(field, 130))
+            widget.set_values(counts, chosen, height=widget._height)
         for field in list(self.lists.keys()):
             if field not in fields:
                 self.lists.pop(field).destroy()

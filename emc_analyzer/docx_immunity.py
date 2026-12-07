@@ -39,7 +39,7 @@ def immunity_chapters(blocks, measurement_blocks):
     starts = [i for i, b in enumerate(blocks) if b["heading"]["level"] == 1]
     for pos, start in enumerate(starts):
         end = starts[pos + 1] if pos + 1 < len(starts) else len(blocks)
-        if start in measurement_blocks:
+        if any(index in measurement_blocks for index in range(start, end)):
             continue
         heading = blocks[start]["heading"]
         title = heading["heading_title"]

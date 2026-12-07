@@ -397,7 +397,7 @@ def build_complete(measurements, chapters=None, opts=None):
             failed_items = chapter.failed_items()
             failed = chapter.verdict.upper().startswith("FAIL")
             row = {
-                "chapter": chapter.number,
+                "chapter": chapter.number or chapter.title,
                 "test": chapter.title,
                 "group_values": [""] * max(0, len(dims) - 2),
                 "worst": None,

@@ -164,7 +164,7 @@ A nem GUI rétegek (`model`, `docx_*`, `paramparse`, `configparse`,
 
 ## 15. Tesztek
 
-- `python -m unittest discover -s tests` – 114 teszt, mind zöld.
+- `python -m unittest discover -s tests` – 115 teszt, mind zöld.
 - `tests/gui_smoke.py` – teljes GUI folyamat, automatikus bezárás.
 - `tests/test_py38_compat.py` – AST-alapú Python 3.8 tiltásvizsgálat és
   stdlib-import ellenőrzés.

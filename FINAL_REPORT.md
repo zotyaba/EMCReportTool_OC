@@ -57,8 +57,8 @@ python -m emc_analyzer
 
 ## 3. Teszteredmények
 
-- `python -m unittest discover -s tests`: **114 teszt, mind zöld**
-  (9,0 s alatt, 2026-12-07).
+- `python -m unittest discover -s tests`: **115 teszt, mind zöld**
+  (6,5 s alatt, 2026-12-07).
 - `python -m py_compile` / `compileall`: minden `.py` fájl hibátlan.
 - GUI füstteszt (`tests/gui_smoke.py`): **OK** – betöltés, minden fül,
   szűrés, Summary/Complete/Rangsor/Worst/Best generálás, xlsx export,
